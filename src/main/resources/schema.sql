@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS findings (
   department VARCHAR(100) NOT NULL,
   rule       VARCHAR(30)  NOT NULL,
   item       VARCHAR(100) NOT NULL,
-  status     VARCHAR(10)  NOT NULL CHECK (status IN ('OPEN', 'TO_FIX', 'APPROVED', 'FIXED')),
+  status     ENUM('OPEN', 'TO_FIX', 'APPROVED', 'FIXED') NOT NULL,
   found_on   DATE NOT NULL,
   due_on     DATE NOT NULL,
   UNIQUE (account, rule, item)
