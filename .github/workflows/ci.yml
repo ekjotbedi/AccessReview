@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Check and build the Angular app
+        working-directory: web
+        run: |
+          npm ci
+          npm run format
+          npm run build
+      - name: Test and build the Spring Boot app
+        run: mvn --batch-mode --no-transfer-progress verify
+      - name: Start the finished app
+        run: |
+          java -jar target/access-review-1.0.0.jar &
+          curl --fail --silent --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8080/api/findings
+          curl --fail --silent http://localhost:8080/ | grep AccessReview
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --tag access-review .
+      - run: docker run --detach --publish 8080:8080 access-review
+      - run: curl --fail --silent --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8080/api/findings

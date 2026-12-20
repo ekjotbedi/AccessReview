@@ -1,0 +1,22 @@
+:root {
+  --ink: #1d2545;
+  --quiet: #5a6180;
+  --line: #d5d9e6;
+  --tint: #f2f4fa;
+  --gold: #ffd166;
+  --red: #b4232f;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    1rem/1.5 'Segoe UI',
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}

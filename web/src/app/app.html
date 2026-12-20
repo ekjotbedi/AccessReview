@@ -1,0 +1,80 @@
+<header>
+  <div>
+    <h1>AccessReview</h1>
+    <p>
+      Check who has access to what, and fix what should not be there. All accounts are invented.
+    </p>
+  </div>
+  <button type="button" (click)="runImport()">Import accounts now</button>
+</header>
+
+<main>
+  <nav aria-label="Status">
+    @for (name of statuses; track name) {
+      <button type="button" [attr.aria-pressed]="status() === name" (click)="show(name)">
+        {{ names[name] }} <b>{{ count(name) }}</b>
+      </button>
+    }
+  </nav>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <ul>
+    @for (finding of shown(); track finding.id) {
+      <li>
+        <button
+          type="button"
+          class="finding"
+          [attr.aria-expanded]="selected() === finding.id"
+          (click)="select(finding)"
+        >
+          <strong>{{ finding.account }}</strong>
+          <span
+            >{{ describe(finding) }}<small>{{ finding.department }}</small></span
+          >
+          <span class="due" [class.late]="isLate(finding)">
+            {{ isLate(finding) ? 'Late, due' : 'Due' }} {{ finding.dueOn }}
+          </span>
+        </button>
+
+        @if (selected() === finding.id) {
+          <div class="detail">
+            <ol>
+              @for (change of history(); track $index) {
+                <li>
+                  {{ names[change.status] }}: {{ change.reason }}
+                  <small>{{ change.changedBy }}, {{ change.changedOn }}</small>
+                </li>
+              }
+            </ol>
+            @if (finding.status !== 'FIXED') {
+              <form>
+                <label>
+                  Your account name
+                  <input
+                    name="reviewer"
+                    [(ngModel)]="reviewer"
+                    maxlength="100"
+                    autocomplete="off"
+                  />
+                </label>
+                <label>
+                  Reason
+                  <input name="reason" [(ngModel)]="reason" maxlength="500" autocomplete="off" />
+                </label>
+                <button type="button" class="remove" (click)="decide(finding, false)">
+                  Remove access
+                </button>
+                <button type="button" (click)="decide(finding, true)">Keep access</button>
+              </form>
+            }
+          </div>
+        }
+      </li>
+    } @empty {
+      <li class="empty">Nothing here right now.</li>
+    }
+  </ul>
+</main>
